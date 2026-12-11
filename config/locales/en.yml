@@ -1,0 +1,4 @@
+en:
+  errors:
+    messages:
+      metadata_stripping_failed: The attachment could not be processed safely. Try a different file.
