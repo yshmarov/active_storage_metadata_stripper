@@ -132,14 +132,24 @@ class StripperTest < ActiveSupport::TestCase
 
   private
 
-  # A single-revision PDF with an author in its Info dictionary.
+  # A single-revision PDF with an author in its Info dictionary, written by
+  # hand so the fixture doesn't depend on any tool's command line.
   def pdf_by(author)
-    dir = Dir.mktmpdir
-    path = File.join(dir, "evidence.pdf")
-    system("qpdf", "--empty", "#{path}.tmp", exception: true)
-    system("exiftool", "-PDF:Author=#{author}", "-overwrite_original", "-quiet", "#{path}.tmp", exception: true)
-    system("qpdf", "#{path}.tmp", path, exception: true)
-    File.open(path)
+    objects = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>",
+      "<< /Author (#{author}) >>"
+    ]
+    pdf = +"%PDF-1.4\n"
+    offsets = objects.each_with_index.map do |object, index|
+      pdf.bytesize.tap { pdf << "#{index + 1} 0 obj\n#{object}\nendobj\n" }
+    end
+    xref = pdf.bytesize
+    pdf << "xref\n0 #{objects.size + 1}\n0000000000 65535 f \n"
+    offsets.each { |offset| pdf << format("%010d 00000 n \n", offset) }
+    pdf << "trailer\n<< /Size #{objects.size + 1} /Root 1 0 R /Info 4 0 R >>\nstartxref\n#{xref}\n%%EOF\n"
+    tempfile(pdf, ".pdf")
   end
 
   def without_executable(name, &)
