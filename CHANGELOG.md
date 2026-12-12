@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.2.0](https://rubygems.org/gems/active_storage_metadata_stripper/versions/0.2.0)
 
 - Add `ImageAnalyzer` and `OversizedImageGuard`. The analyzer flags images
   larger than `max_image_dimension` with `"safe" => false`, and the guard
