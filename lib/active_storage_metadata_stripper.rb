@@ -12,10 +12,13 @@ module ActiveStorageMetadataStripper
   autoload :Stripper, "active_storage_metadata_stripper/stripper"
   autoload :CommandRunner, "active_storage_metadata_stripper/command_runner"
   autoload :Model, "active_storage_metadata_stripper/model"
+  autoload :ImageAnalyzer, "active_storage_metadata_stripper/image_analyzer"
+  autoload :OversizedImageGuard, "active_storage_metadata_stripper/oversized_image_guard"
 
   # Seconds ExifTool and qpdf may run before their process group is killed.
   mattr_accessor :command_timeout, default: 30
-  # Images wider or taller than this are refused before libvips decodes them.
+  # Images wider or taller than this are refused before libvips decodes them,
+  # and flagged unsafe by ImageAnalyzer.
   mattr_accessor :max_image_dimension, default: 10_000
 
   class << self

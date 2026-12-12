@@ -80,6 +80,33 @@ The defaults are 30 seconds per ExifTool or qpdf command and 10,000 pixels
 on either side of an image. Set `command_timeout` and `max_image_dimension`
 through `ActiveStorageMetadataStripper.configure` to match your upload limits.
 
+## Oversized images
+
+Stripping refuses an image wider or taller than `max_image_dimension`. Images
+that reach storage another way, such as an attachment the model doesn't strip
+or a direct upload, can still be decoded later by a variant. To stop an
+oversized image (a decompression bomb) there too, flag it during analysis and
+refuse to serve it:
+
+```ruby
+# config/initializers/active_storage.rb
+Rails.application.config.after_initialize do
+  Rails.application.config.active_storage.analyzers.prepend(ActiveStorageMetadataStripper::ImageAnalyzer)
+end
+
+Rails.application.config.to_prepare do
+  [ActiveStorage::Blobs::RedirectController, ActiveStorage::Blobs::ProxyController,
+   ActiveStorage::Representations::RedirectController, ActiveStorage::Representations::ProxyController]
+    .each { it.include(ActiveStorageMetadataStripper::OversizedImageGuard) }
+end
+```
+
+The analyzer is Rails' libvips image analyzer, so it runs only with the
+`:vips` variant processor. It adds `"safe" => false` to the metadata of an
+oversized blob, and the guard answers `403 Forbidden` for that blob. With
+active_storage_authorization, include the guard in
+`ActiveStorageAuthorization.serving_controllers` instead of the list above.
+
 ## Security and integration
 
 The scope is embedded metadata. Redact visible content separately and apply
