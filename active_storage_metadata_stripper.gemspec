@@ -8,15 +8,14 @@ Gem::Specification.new do |spec|
   spec.authors = ["Yaroslav Shmarov"]
   spec.email = ["yashm@outlook.com"]
 
-  spec.summary = "Strip EXIF, GPS, XMP, PDF author and other identifying metadata from Active Storage uploads."
+  spec.summary = "Remove identifying metadata from Rails uploads before storage."
   spec.description = <<~DESCRIPTION
-    Removes identifying metadata from uploads before Active Storage stores
-    them: EXIF and GPS from photos, XMP and IPTC, ID3 tags, QuickTime location,
-    and PDF authors including earlier PDF revisions. Each file is rewritten on
-    a copy, verified and only then swapped in; if stripping can't be verified
-    the upload is refused rather than stored with its metadata. Images go
-    through libvips with explicit loaders, PDFs, audio and video through
-    ExifTool and qpdf. In production at EthicsPortal.
+    Remove EXIF and GPS from photos, author information from PDFs, and selected
+    ID3 and QuickTime tags from audio and video. Opt in per Active Storage
+    attachment or process a local file before importing it. The gem rewrites
+    supported files on a copy, verifies selected metadata is gone, and updates
+    the blob's checksum and size. Uses libvips, ExifTool, and qpdf on the host.
+    Extracted from EthicsPortal's upload pipeline.
   DESCRIPTION
   spec.homepage = "https://github.com/yshmarov/active_storage_metadata_stripper"
   spec.license = "MIT"
@@ -29,7 +28,7 @@ Gem::Specification.new do |spec|
   spec.metadata["bug_tracker_uri"] = "#{spec.homepage}/issues"
   spec.metadata["rubygems_mfa_required"] = "true"
 
-  spec.files = Dir["config/**/*", "lib/**/*", "CHANGELOG.md", "MIT-LICENSE", "README.md"]
+  spec.files = Dir["config/**/*", "lib/**/*", "CHANGELOG.md", "MIT-LICENSE", "README.md", "SECURITY.md"]
   spec.require_paths = ["lib"]
 
   spec.add_dependency "activestorage", ">= 7.2", "< 9"
