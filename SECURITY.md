@@ -20,5 +20,5 @@ production data.
 - Apply separate controls for redacting visible content, sanitizing active
   document features, and scanning for malware.
 - The host app owns upload limits and the installed libvips, ExifTool, and
-  qpdf versions. Keep those tools current. Image rewriting in 0.1.0 retains
-  the first frame of an animated image.
+  qpdf versions. Keep those tools current. Image rewriting retains the first
+  frame of an animated image.

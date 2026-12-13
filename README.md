@@ -58,7 +58,7 @@ supported formats pass through, so validate accepted types in your app.
 Inspect `ActiveStorageMetadataStripper.supported_content_types` for the
 MIME allowlist.
 
-**Image preservation in 0.1.0:** image rewriting can change encoding, and
+**Image preservation:** image rewriting can change encoding, and
 animated images are rewritten from the first frame. Use a frame-preserving
 pipeline for uploads where the animation matters.
 
