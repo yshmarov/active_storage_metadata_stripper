@@ -9,6 +9,9 @@ module ActiveStorageMetadataStripper
 
     included do
       before_action :refuse_oversized_image
+      # Rails generates the variant in this callback; declaring it again moves
+      # it behind the guard.
+      before_action :set_representation if private_method_defined?(:set_representation)
     end
 
     private
